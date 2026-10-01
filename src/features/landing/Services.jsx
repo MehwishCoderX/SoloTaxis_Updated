@@ -20,7 +20,7 @@ const services = [
     description:
       "Start or finish your journey stress-free. We offer reliable airport runs with fixed fares, flight tracking, and plenty of room for luggage.",
     icon: "ph:airplane-takeoff",
-    link: "/booking",
+    link: "/services#airports",
   },
   {
     title: "Corporate",
@@ -76,7 +76,7 @@ const Services = () => {
               </div>
 
               <a href={service.link} className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent w-fit">
-                Book now
+                {service.title === "Airport Transfers" ? "Explore routes" : "Book now"}
                 <Icon icon="ph:arrow-right" width={14} className="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
               </a>
             </div>

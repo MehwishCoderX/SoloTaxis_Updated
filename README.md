@@ -221,6 +221,69 @@ Summary of changes made during development:
 | `npm run preview` | Serve production build locally |
 | `npm run lint` | Run ESLint |
 
+## Analytics and site verification
+
+`index.html` loads Meta Pixel `2367997170308809`, GA4 `G-94HBC2013W`,
+and the Google Search Console verification meta tag globally. Existing SEO tags
+and structured data remain in the same head. Meta's no-JavaScript image is in the body.
+
+`src/shared/analytics/MetaPageViews.jsx`, mounted inside `BrowserRouter` in
+`src/main.jsx`, sends the initial Meta `PageView` and subsequent pathname/query
+changes (including back/forward). A ref prevents React StrictMode effect replay
+and same-page navigation from double-counting. Hash-only section scrolling is
+not a new Meta page view. The head initializes the Pixel once per document and
+does not send another JavaScript PageView.
+
+GA4 sends its initial `page_view` through `gtag('config', ...)` and uses Enhanced
+Measurement for React Router's browser history changes. **Required account
+setting:** GA4 → Admin → Data collection and modification → Data streams → select
+the web stream for `G-94HBC2013W` → Enhanced measurement gear → Page views →
+Show advanced settings → enable **Page changes based on browser history events**,
+then save. Do not add a second manual page-view listener or duplicate these tags
+in a tag manager. See [Google's SPA guidance](https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications).
+
+### Local verification
+
+1. Run `npm run build`, then `npm run preview`; open the URL Vite prints
+   (normally `http://localhost:4173`). Tracking uses the real IDs locally too.
+2. Use a browser without tracking blockers. Open DevTools → Network, enable
+   Preserve log, then reload. Confirm successful loads of
+   `https://connect.facebook.net/en_US/fbevents.js` and
+   `https://www.googletagmanager.com/gtag/js?id=G-94HBC2013W`.
+3. Filter Network for `facebook.com/tr`; check `id=2367997170308809` and
+   `ev=PageView`. Navigate using site links to `/app`, `/drive/apply`, then use
+   Back/Forward. Expect one Meta PageView per page transition. Clicking About Us
+   while already on the homepage should not send another Meta PageView.
+4. Filter for `g/collect`; inspect query/payload for `tid=G-94HBC2013W`,
+   `en=page_view`, and `dl` matching the visited URL. Expect one initial event and
+   one per history page change with the GA4 setting above enabled. The console
+   expression `window.dataLayer.map(entry => Array.from(entry))` should include
+   `js` and exactly one `config` for the measurement ID.
+5. In DevTools Elements, inspect `<head>` and confirm exactly one
+   `meta[name="google-site-verification"]` with content
+   `5dtYbrDqsGpiYFhx1wuucbVWAUvRD0qGMHLDbh3uZpE`. Also check View Page Source.
+6. Repeat the Meta reload/navigation checks using `npm run dev` (normally port
+   5173) to verify that development StrictMode does not duplicate events.
+
+### Production verification
+
+1. Deploy `dist/`. Configure the host's SPA fallback to `index.html` and verify
+   direct loads of `/app` and `/drive/apply` work.
+2. Repeat the Network checks above on the public site. In Meta Events Manager,
+   select Pixel `2367997170308809` → Test events → enter the production URL →
+   Open website; navigate the site and confirm PageView events. Meta Pixel Helper
+   can also confirm the ID and identify duplicate events.
+3. Confirm the GA4 account setting above. Open GA4 → Reports → Realtime for the
+   property containing `G-94HBC2013W`; visit the site and navigate several pages.
+   Allow a few minutes for activity and `page_view` events to appear. Check
+   requests as above to verify individual URLs and event counts; account filters
+   can exclude your test traffic.
+4. Open Search Console and select/add the exact production **URL-prefix**
+   property (including `https://` and the correct www/non-www host). Choose
+   HTML tag verification, confirm the supplied token matches, and click Verify.
+   The tag must be visible in the deployed page source. Domain properties require
+   DNS verification instead. Keep the tag after successful verification.
+
 ---
 
 ## Licence

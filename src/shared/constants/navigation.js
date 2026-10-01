@@ -1,6 +1,7 @@
 import { ABOUT_SECTION_ID } from "../utils/scrollToSection";
 
 export const NAV_LINKS = [
+  { label: "Services", href: "/services", icon: "ph:squares-four" },
   {
     label: "About Us",
     href: `/#${ABOUT_SECTION_ID}`,
